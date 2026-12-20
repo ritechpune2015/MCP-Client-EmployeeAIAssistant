@@ -5,60 +5,61 @@ namespace EmployeeAIAssistant.Services
 {
     public class McpConnectionService
     {
-        private readonly McpClient _client;
-
-        public McpConnectionService(McpClient client)
+        private readonly McpClient _employeeClient;
+        private readonly McpClient _crmClient;
+        public McpConnectionService(McpClient employeeClient, McpClient crmClient)
         {
-            _client = client;
+            _employeeClient = employeeClient;
+            _crmClient = crmClient;
         }
-
-        public async Task<IList<McpClientTool>> GetToolsAsync(
-            CancellationToken cancellationToken = default)
+        // Get tools from both MCP Servers
+        public async Task<IList<McpClientTool>> GetToolsAsync(CancellationToken cancellationToken = default)
         {
-            return await _client.ListToolsAsync(
-                cancellationToken: cancellationToken);
+            var employeeTools = await _employeeClient.ListToolsAsync(cancellationToken: cancellationToken);
+           
+            var crmTools = await _crmClient.ListToolsAsync(cancellationToken: cancellationToken);
+            
+            var allTools = employeeTools.Concat(crmTools).ToList();
+
+            return allTools;
         }
-
-
-        // Discover Resources
+        // Resources are currently provided by Employee MCP Server
         public async Task<IList<McpClientResource>> GetResourcesAsync(CancellationToken cancellationToken = default)
         {
-            return await _client.ListResourcesAsync(cancellationToken: cancellationToken);
+            return await _employeeClient.ListResourcesAsync(cancellationToken: cancellationToken);
         }
 
-        // Discover Resource Templates
         public async Task<IList<McpClientResourceTemplate>>
             GetResourceTemplatesAsync(CancellationToken cancellationToken = default)
         {
-            return await _client.ListResourceTemplatesAsync(cancellationToken: cancellationToken);
+            return await _employeeClient.ListResourceTemplatesAsync(
+                cancellationToken: cancellationToken);
         }
 
-        // Read a Resource
         public async Task<ReadResourceResult> ReadResourceAsync(
-            string uri,
-            CancellationToken cancellationToken = default)
+            string uri, CancellationToken cancellationToken = default)
         {
-            return await _client.ReadResourceAsync(uri,cancellationToken: cancellationToken);
+            return await _employeeClient.ReadResourceAsync(
+                uri,
+                cancellationToken: cancellationToken);
         }
-
-        // Discover Prompts
+        // Prompts are currently provided by Employee MCP Server
         public async Task<IList<McpClientPrompt>> GetPromptsAsync(
             CancellationToken cancellationToken = default)
         {
-            return await _client.ListPromptsAsync(cancellationToken: cancellationToken);
+            return await _employeeClient.ListPromptsAsync(
+                cancellationToken: cancellationToken);
         }
-
-        // Retrieve a Prompt
         public async Task<GetPromptResult> GetPromptAsync(
             string promptName,
             Dictionary<string, object?>? arguments = null,
             CancellationToken cancellationToken = default)
         {
-            return await _client.GetPromptAsync(
+            return await _employeeClient.GetPromptAsync(
                 promptName,
                 arguments,
                 cancellationToken: cancellationToken);
         }
-
     }
+
 }

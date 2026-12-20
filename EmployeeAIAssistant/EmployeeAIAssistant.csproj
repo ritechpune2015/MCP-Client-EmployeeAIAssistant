@@ -13,6 +13,7 @@
     <PackageReference Include="ModelContextProtocol" Version="2.5.0" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
   </ItemGroup>
 
 </Project>

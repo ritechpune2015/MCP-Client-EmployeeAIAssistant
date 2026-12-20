@@ -107,6 +107,18 @@ namespace EmployeeAIAssistant.Controllers
 
             return Ok(messages);
         }
+
+        [HttpGet("tools")]
+        public async Task<IActionResult> GetTools(CancellationToken cancellationToken)
+        {
+            var tools = await _mcp.GetToolsAsync(cancellationToken);
+            return Ok(tools.Select(t => new
+            {
+                t.Name,
+                t.Description
+            }));
+        }
+
     }
 }
 
